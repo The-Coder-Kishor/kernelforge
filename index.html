@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KernelForge — Hardware-Optimized AI Kernels</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css">
+<style>
+:root {
+  --kf-bg:#000000; --kf-card:#111111; --kf-border:rgba(255,255,255,0.08);
+  --kf-cyan:#2ec7bb; --kf-green:#7edb76; --kf-orange:#d7f287;
+  --kf-white:#f5f5f7; --kf-gray:#86868b;
+  --phone-video-scale:0.43;
+  --kf-sans:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.reveal-viewport,.reveal{background:var(--kf-bg)!important;}
+
+/* Fluid Typography */
+.reveal{font-family:var(--kf-sans)!important; font-size: clamp(14px, 1.4vw, 120px) !important;}
+
+/* Centered Flexbox Layout */
+.reveal .slides section{
+  text-align:center;
+  padding: 4vw 6vw;
+  box-sizing:border-box;
+  height:100%;
+  display:flex!important;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+/* Fluid container width */
+.reveal .slides section > * {
+  max-width: 80vw;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--kf-sans)!important;color:var(--kf-white)!important;text-transform:none!important;letter-spacing:-0.03em!important;line-height:1.05!important;margin:0 0 0.4em!important;}
+.reveal h1{font-size:3.8em!important;font-weight:700!important;}
+.reveal h2{font-size:2.6em!important;font-weight:600!important;}
+.reveal h3{font-size:1.5em!important;font-weight:500!important;}
+.reveal p,.reveal li{font-size:1.05em!important;color:var(--kf-gray)!important;font-weight:300!important;line-height:1.6!important;}
+.cyan{color:var(--kf-cyan)!important;} .green{color:var(--kf-green)!important;} .orange{color:var(--kf-orange)!important;} .white{color:var(--kf-white)!important;}
+.reveal .progress{height:2px;} .reveal .progress span{background:var(--kf-cyan)!important;}
+.reveal .slide-number{color:var(--kf-gray)!important;background:transparent!important;font-size:0.6em!important;}
+.reveal .controls{display:none!important;}
+.reveal .fragment{opacity:0;transition:opacity 0.4s ease;} .reveal .fragment.visible{opacity:1;}
+
+/* Eyebrow */
+.eyebrow{font-size:0.62em;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--kf-cyan);display:block;margin-bottom:0.5rem;}
+
+/* Cover */
+.cover-brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:2rem;}
+.cover-brand-mark{width: max(150px, 18vw);height:auto;display:block;}
+.cover-logo{font-size:2.0em;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--kf-cyan);display:block;}
+.cover-eyebrow{font-size:0.8em;font-weight:400;color:var(--kf-gray);letter-spacing:0.04em;margin-top:1.5rem;display:block;}
+
+/* Terminal */
+.terminal{background:#0d0d0d;border:1px solid rgba(46,199,187,0.2);border-radius:10px;padding:1.5em 1.8em;margin-top:2rem;font-family:'SF Mono','Fira Code',monospace!important;font-size:0.7em!important;line-height:1.8!important;color:var(--kf-gray)!important;max-width:45em;text-align:left;}
+.terminal .prompt{color:var(--kf-cyan);font-weight:500;} .terminal .error{color:var(--kf-orange);}
+
+/* Reset Alignment for Grids */
+.options-grid, .product-layout, .pricing-layout, .revenue-grid, .survey-grid, .quote-grid, .metrics-grid, .risk-grid, .hvr-grid {
+  text-align: left;
+}
+
+/* Option cards */
+.options-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:1.8rem;}
+.option-card{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:14px;padding:1.8em 1.5em;}
+.option-card .label{font-size:0.52em;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--kf-cyan);display:block;margin-bottom:10px;}
+.option-card h4{font-size:1.25em!important;font-weight:600!important;color:var(--kf-white)!important;margin:0 0 14px!important;letter-spacing:-0.02em!important;}
+.option-card p{font-size:0.78em!important;color:var(--kf-gray)!important;margin:0!important;line-height:1.5!important;}
+.option-card em{color:var(--kf-white);font-style:normal;font-weight:500;}
+
+/* Interview table */
+.interview-table{width:100%;border-collapse:collapse;margin-top:1.8rem;text-align:left;}
+.interview-table th{font-size:0.58em;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--kf-cyan);padding:0 0 12px;text-align:left;border-bottom:1px solid var(--kf-border);}
+.interview-table td{font-size:0.78em;color:var(--kf-gray);padding:1em 0;border-bottom:1px solid var(--kf-border);}
+.interview-table td:first-child{color:var(--kf-white);font-weight:500;}
+
+/* Signal box */
+.signal-box{margin-top:2rem;padding:1.4em 1.8em;background:rgba(126,219,118,0.07);border:1px solid rgba(126,219,118,0.24);border-radius:12px;font-size:0.88em!important;color:var(--kf-green)!important;text-align:center;max-width:55em;}
+
+/* Hypothesis vs Reality */
+.hvr-grid{display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;margin-top:1.4rem;}
+.hvr-box{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:14px;padding:2.2em 2em;}
+.hvr-box .tag{font-size:0.5em;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:12px;}
+.hvr-box blockquote{font-size:1em!important;font-style:italic!important;color:var(--kf-white)!important;margin:0 0 18px!important;padding:0!important;border:none!important;line-height:1.4!important;}
+.hvr-box .meta{font-size:0.7em!important;color:var(--kf-gray)!important;line-height:1.8!important;}
+.hvr-sep{display:flex;align-items:center;justify-content:center;font-size:1.8em;color:var(--kf-orange);font-weight:700;}
+
+/* Product / Use Case Layout */
+.product-layout{display:grid;grid-template-columns:1fr 1fr;gap:4em;align-items:center;}
+.steps{display:flex;flex-direction:column;gap:1.2em;}
+.step{display:flex;gap:1.2em;align-items:flex-start;}
+.step-num{width:2.4em;height:2.4em;border-radius:50%;background:rgba(46,199,187,0.12);border:1px solid rgba(46,199,187,0.35);display:flex;align-items:center;justify-content:center;font-size:0.72em;font-weight:600;color:var(--kf-cyan);flex-shrink:0;margin-top:2px;}
+.step-content h4{font-size:0.92em!important;font-weight:600!important;color:var(--kf-white)!important;margin:0 0 4px!important;}
+.step-content p{font-size:0.76em!important;margin:0!important;}
+.before-after{display:flex;flex-direction:column;gap:0.8em;}
+.ba-box{border-radius:12px;padding:1.4em 1.6em;border:1px solid var(--kf-border); text-align: left;}
+.ba-box .ba-label{font-size:0.54em;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:8px;}
+.ba-box p{font-size:0.86em!important;margin:0!important; line-height: 1.5 !important;}
+.ba-before{background:rgba(215,242,135,0.08);border-color:rgba(215,242,135,0.24);}
+.ba-before .ba-label{color:var(--kf-orange);} .ba-before p{color:rgba(215,242,135,0.9)!important;}
+.ba-after{background:rgba(126,219,118,0.08);border-color:rgba(126,219,118,0.26);}
+.ba-after .ba-label{color:var(--kf-green);} .ba-after p{color:rgba(126,219,118,0.92)!important;}
+
+/* Comparison table */
+.comp-table{width:100%;border-collapse:collapse;margin-top:1.4rem;text-align:left;}
+.comp-table th{font-size:0.6em;font-weight:600;padding:0 10px 12px;text-align:center;border-bottom:1px solid var(--kf-border);color:var(--kf-gray);}
+.comp-table th.kf-col{color:var(--kf-cyan)!important;}
+.comp-table td{font-size:0.74em;color:var(--kf-gray);padding:1em 10px;border-bottom:1px solid var(--kf-border);text-align:center;}
+.comp-table td:first-child{text-align:left;color:var(--kf-white);}
+.comp-table td.kf-col{color:var(--kf-green)!important;font-weight:600;}
+.comp-table tr.alt{background:rgba(255,255,255,0.02);}
+.check{color:var(--kf-green);font-size:1.1em;} .cross{color:var(--kf-orange);} .partial{color:var(--kf-orange);}
+
+/* Revenue cards */
+.revenue-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;margin-top:1.8rem;}
+.rev-card{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:14px;padding:1.8em 1.6em;}
+.rev-card .stream-tag{font-size:0.5em;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;display:block;margin-bottom:8px;}
+.rev-card h4{font-size:1.1em!important;font-weight:600!important;color:var(--kf-white)!important;margin:0 0 16px!important;}
+.rev-card ul{list-style:none;margin:0;padding:0;}
+.rev-card ul li{font-size:0.75em!important;color:var(--kf-gray)!important;padding:4px 0;display:flex;align-items:center;gap:8px;}
+.rev-card ul li::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.rev-s1 .stream-tag{color:var(--kf-cyan);} .rev-s2 .stream-tag{color:var(--kf-green);}
+
+/* Pricing tables */
+.pricing-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.8em;margin-top:1.4rem;}
+.pricing-block{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:14px;overflow:hidden;}
+.pricing-block-hdr{padding:1em 1.4em;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--kf-border);}
+.pricing-block-hdr .stream-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pricing-block-hdr .hdr-text span{font-size:0.52em;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;display:block;}
+.pricing-block-hdr .hdr-text h4{font-size:0.82em!important;font-weight:600!important;color:var(--kf-white)!important;margin:2px 0 0!important;}
+.ptable{width:100%;border-collapse:collapse;}
+.ptable th{font-size:0.5em;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--kf-gray);padding:1.2em 1.4em;text-align:left;border-bottom:1px solid var(--kf-border);}
+.ptable td{font-size:0.7em;color:var(--kf-gray);padding:1.2em 1.4em;border-bottom:1px solid rgba(255,255,255,0.04);}
+.ptable td:first-child{color:var(--kf-white);font-weight:500;}
+.ptable .price{color:var(--kf-cyan)!important;font-weight:700!important;}
+.ptable .margin{color:var(--kf-green)!important;font-weight:600!important;}
+.ptable tr:last-child td{border-bottom:none;}
+
+/* Survey cards */
+.survey-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;margin-top:1.4rem;}
+.survey-card{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:12px;padding:1.2em 1em;position:relative;overflow:hidden;}
+.survey-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.survey-card.edge::before{background:var(--kf-cyan);}
+.survey-card.cloud::before{background:var(--kf-green);}
+.survey-card.both::before{background:linear-gradient(90deg,var(--kf-cyan),var(--kf-green));}
+.survey-card .s-badge{display:inline-block;font-size:0.44em;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 7px;border-radius:4px;margin-bottom:8px;}
+.survey-card.edge .s-badge{background:rgba(46,199,187,0.15);color:var(--kf-cyan);}
+.survey-card.cloud .s-badge{background:rgba(126,219,118,0.15);color:var(--kf-green);}
+.survey-card.both .s-badge{background:rgba(215,242,135,0.18);color:var(--kf-orange);}
+.survey-card .s-company{font-size:0.72em!important;font-weight:700!important;color:var(--kf-white)!important;margin:0 0 2px!important;display:block;}
+.survey-card .s-role{font-size:0.58em!important;color:var(--kf-gray)!important;margin:0 0 8px!important;display:block;}
+.survey-card .s-usecase{font-size:0.6em!important;color:rgba(134,134,139,0.85)!important;margin:0!important;line-height:1.5!important;}
+
+/* Quote wall */
+.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1.4rem;}
+.quote-card{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:12px;padding:1.5em 1.4em;}
+.quote-card .q-text{font-size:0.76em!important;color:var(--kf-white)!important;font-style:italic;line-height:1.55!important;margin:0 0 10px!important;}
+.quote-card .q-text::before{content:'\201C';color:var(--kf-cyan);font-style:normal;font-weight:700;font-size:1.15em;}
+.quote-card .q-text::after{content:'\201D';color:var(--kf-cyan);font-style:normal;font-weight:700;font-size:1.15em;}
+.quote-card .q-attr{font-size:0.58em!important;color:var(--kf-gray)!important;margin:0!important;}
+.quote-card .q-price{font-size:0.65em!important;font-weight:700!important;color:var(--kf-cyan)!important;margin:7px 0 0!important;display:block;}
+
+/* Metric cards */
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:1.6rem;}
+.metric-card{background:var(--kf-card);border:1px solid var(--kf-border);border-radius:14px;padding:1.8em 1.5em;}
+.metric-card .m-label{font-size:0.52em;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--kf-gray);display:block;margin-bottom:6px;}
+.metric-card .m-value{font-size:2em;font-weight:700;letter-spacing:-0.03em;display:block;line-height:1;}
+.metric-card .m-sub{font-size:0.6em;color:var(--kf-gray);display:block;margin-top:5px;}
+
+/* Risk cards */
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:1.6rem;}
+.risk-card{background:var(--kf-card);border-left:2px solid rgba(215,242,135,0.55);border-radius:0 10px 10px 0;padding:1.4em 1.5em;}
+.risk-card h4{font-size:0.84em!important;font-weight:600!important;color:var(--kf-white)!important;margin:0 0 5px!important;}
+.risk-card .risk-prob{font-size:0.58em!important;color:var(--kf-orange)!important;margin:0 0 10px!important;display:block;}
+.risk-card .mitigation{font-size:0.7em!important;color:var(--kf-gray)!important;margin:0!important;border-top:1px solid var(--kf-border);padding-top:9px;margin-top:9px!important;}
+.risk-card .mitigation::before{content:'\2192  ';color:var(--kf-green);}
+
+/* Demo video sizing */
+.video-container{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;width:100%;grid-column:1 / -1;}
+.video-frame{width:min(36rem,72vw);max-width:100%;background:#000;border:1px solid var(--kf-border);border-radius:12px;overflow:hidden;position:relative;display:block;}
+.phone-video-frame{width:min(calc(36rem * var(--phone-video-scale)), calc(72vw * var(--phone-video-scale)));max-width:100%;background:#000;border:1px solid var(--kf-border);border-radius:12px;overflow:hidden;position:relative;display:block;}
+.phone-video{width:100%;height:auto;max-width:100%;object-fit:contain;display:block;background:#000;}
+.demo-video{width:100%;height:auto;max-width:100%;object-fit:contain;display:block;background:#000;}
+
+/* Media queries for smaller viewports */
+@media (max-width: 768px) {
+  .options-grid, .survey-grid, .quote-grid, .metrics-grid, .risk-grid, .product-layout, .pricing-layout, .revenue-grid, .hvr-grid {
+    grid-template-columns: 1fr;
+  }
+  .hvr-sep { transform: rotate(90deg); margin: 10px 0; }
+  .reveal .slides section { padding: 8vw; }
+}
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section>
+  <div class="cover-brand">
+    <img class="cover-brand-mark" src="./image.png" alt="KernelForge logo mark">
+    <span class="cover-logo">KernelForge</span>
+  </div>
+  <h1>The runtime<br><span class="cyan">AI was waiting for.</span></h1>
+  <span class="cover-eyebrow">Hardware-optimized kernels for the fragmented compute era</span>
+</section>
+
+<section>
+  <h2>We live in a world full of new models<br><span class="cyan">And an explosion of incompatible hardware.</span></h2>
+  <div class="terminal fragment">
+    <span><span class="prompt">$&nbsp;</span>python deploy.py --chip qualcomm_hexagon </span><br>
+    <span class="error">&gt; RuntimeError: Backend unoptimized. Fallback to CPU.</span><br>
+    <span class="error">&gt; Latency: 4500ms/token. Process aborted.</span>
+  </div>
+  <p class="fragment" style="margin-top:1.4rem;">Move off standard architectures &mdash; <strong style="color:#f5f5f7;font-weight:500;">and performance collapses.</strong></p>
+</section>
+
+<section>
+  <span class="eyebrow">Let's make it concrete</span>
+  <h2>A real-world example:<br><span class="cyan">Deploying AI in Healthcare</span></h2>
+  
+  <div class="product-layout fragment" style="margin-top: 2em; gap: 2em;">
+    <div class="ba-box" style="border-color: rgba(46,199,187,0.3); background: rgba(46,199,187,0.05);">
+      <span class="ba-label" style="color:var(--kf-cyan);">The Goal</span>
+      <p style="color: var(--kf-white)!important;">A startup builds an amazing medical AI. Hospitals want it, but privacy laws dictate the AI <strong>must run locally on hospital servers</strong>, not on the public cloud.</p>
+    </div>
+    
+    <div class="ba-box ba-before">
+      <span class="ba-label">The Reality</span>
+      <p>The startup's model was built using generic code designed for massive cloud GPUs. But the hospital's secure server room runs on older Intel CPUs and AMD chips.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Collision</span>
+  <h2>How the market <span class="cyan">traps them.</span></h2>
+  <div class="options-grid fragment">
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">Attempt 1</span>
+      <h4>Brute-Force Compute</h4>
+      <p>They buy massive, expensive GPUs just to compensate for unoptimized code. Result: <strong>Astronomical capital costs</strong> for hardware they wouldn't actually need if the software was efficient.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">Attempt 2</span>
+      <h4>Use an API</h4>
+      <p>They ask the hospital to make an exception and use an API (like OpenAI). Result: <strong>API costs erase all profit margins</strong>, and compliance immediately rejects it.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">Attempt 3</span>
+      <h4>Rewrite the Code</h4>
+      <p>They try to rewrite the AI to run natively on the hospital's existing AMD/Intel chips. Result: Requires hiring specialized C++ engineers for 4 months. <strong>Startups burn out here.</strong></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Deployment Trap</span>
+  <h2>Companies are stuck between<br>three forces.</h2>
+  <div class="options-grid fragment">
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-cyan);">Force 01</span>
+      <h4>The Hardware Illusion</h4>
+      <p>Companies don't actually need massive GPUs. Hyper-optimized kernels allow models to run incredibly fast on smaller, cheaper chips—making on-premise security financially viable.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-cyan);">Force 02</span>
+      <h4>Rising API Costs</h4>
+      <p>Relying on closed-source APIs quickly destroys unit economics and profit margins as enterprise product usage scales up.</p>
+    </div>
+    <div class="option-card" style="background: rgba(46,199,187,0.05); border-color: rgba(46,199,187,0.2);">
+      <span class="label" style="color:var(--kf-cyan);">Force 03</span>
+      <h4>The Hosted Trap</h4>
+      <p>Companies <em>want</em> to host open models locally for privacy and control. But they fall back to APIs because local deployment on non-NVIDIA hardware is just too painful.</p>
+    </div>
+  </div>
+  <p class="fragment" style="margin-top:1.4rem;font-size:0.72em!important;">This forces a compromise: <strong style="color:#f5f5f7;font-weight:500;">Burn cash on APIs, or spend months hand-coding for alternative chips.</strong></p>
+</section>
+
+<section>
+  <span class="eyebrow">The Technical Root Cause</span>
+  <h2>The Silicon Fragmentation Crisis:<br>There is no universal AI runtime.</h2>
+  <div class="options-grid fragment">
+    <div class="option-card">
+      <span class="label">The Default</span>
+      <h4>PyTorch Baselines</h4>
+      <p>Models are built with generic kernels. They work great in the lab on standard setups, but break down everywhere else.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">The Explosion</span>
+      <h4>Backend Chaos</h4>
+      <p>Intel, AMD, Qualcomm, TPUs, NPUs, and FPGAs. Every backend requires a completely different optimization stack.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">The Struggle</span>
+      <h4>Heterogeneous Edge</h4>
+      <p>Getting models to run efficiently on edge devices—right down to the phone in your pocket—means weeks of custom hand-coding.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Human Cost</span>
+  <h2>You can't just hire your way<br><span class="cyan">out of silicon fragmentation.</span></h2>
+  <div class="options-grid fragment" style="margin-top: 1.8rem;">
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">The Talent Pool</span>
+      <h4>Rare Expertise</h4>
+      <p>Most AI developers write Python. Engineers who can write bare-metal C++, CUDA, and Triton to optimize for specific chips are incredibly rare and highly sought after.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">The Overhead</span>
+      <h4>Prohibitive Cost</h4>
+      <p>Building an in-house systems team to manually port and maintain models across AMD, Intel, and Edge NPUs adds massive, ongoing payroll costs to a startup's burn rate.</p>
+    </div>
+    <div class="option-card">
+      <span class="label" style="color:var(--kf-orange);">The Timeline</span>
+      <h4>Months of Delay</h4>
+      <p>Even with a dedicated systems team, manual kernel optimization takes weeks to months per new hardware target. Your time-to-market completely vanishes.</p>
+    </div>
+  </div>
+  <div class="signal-box fragment" style="margin-top: 2rem; max-width: 100%; border-color: rgba(46,199,187,0.4); background: rgba(46,199,187,0.1);">
+    <span style="color: var(--kf-cyan); font-weight: 600; font-size: 1.1em; letter-spacing: -0.01em;">This is where KernelForge comes in.</span>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Insight</span>
+  <h2>We expected a speed problem.<br><span class="cyan">The real problem is ecosystem lock-in.</span></h2>
+  <div class="hvr-grid fragment">
+    <div class="hvr-box">
+      <span class="tag" style="color:var(--kf-gray);">Hypothesis</span>
+      <blockquote>&ldquo;Engineers just need faster standard GPUs.&rdquo;</blockquote>
+      <div class="meta">Value prop: Raw compute power<br>Key metric: TFLOPS<br>Message: &ldquo;Buy more hardware&rdquo;</div>
+    </div>
+    <div class="hvr-sep">&ne;</div>
+    <div class="hvr-box">
+      <span class="tag" style="color:var(--kf-cyan);">Reality</span>
+      <blockquote style="color:var(--kf-cyan)!important;">&ldquo;Engineers are trapped rewriting code for a fragmented hardware ecosystem.&rdquo;</blockquote>
+      <div class="meta">Value prop: Hardware freedom<br>Key metric: Time-to-deployed on Any Chip<br>Message: &ldquo;Run anywhere, optimally&rdquo;</div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <span class="eyebrow">The Product</span>
+  <h2>KernelForge</h2>
+  <div class="product-layout">
+    <div class="steps">
+      <div class="step fragment">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>You give us the model</h4>
+          <p>Give us any existing model or a new model that you have created and want to deploy.</p>
+        </div>
+      </div>
+      <div class="step fragment">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Profile Target Hardware</h4>
+          <p>Specify the CPU, GPU, FPGA, NPU or any other DSP that you want to deploy on.</p>
+        </div>
+      </div>
+      <div class="step fragment">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Compile &amp; Deliver</h4>
+          <p>We generate licensed, optimized binaries for your target hardware.</p>
+        </div>
+      </div>
+    </div>
+    <div class="before-after fragment">
+      <div class="ba-box ba-before">
+        <span class="ba-label">Before</span>
+        <p>3&ndash;8 weeks of hand-coding to migrate off standard setups. Constant crashes.</p>
+      </div>
+      <div class="ba-box ba-after">
+        <span class="ba-label">After</span>
+        <p>One sprint. Hardware-specific binary-drop package. Done.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Why KernelForge Wins</span>
+  <h2>Breaking the bottleneck<br><span class="cyan">at scale.</span></h2>
+
+  <div class="options-grid fragment" style="margin-top: 1.5rem; grid-template-columns: 1fr 1fr;">
+    <div class="option-card" style="padding: 1.2em; border-color: rgba(126,219,118,0.2);">
+      <span class="label" style="color:var(--kf-green);">The Flywheel</span>
+      <h4 style="font-size: 1.1em!important;">Compound Optimizations</h4>
+      <p style="font-size: 0.7em!important;">We don't start from scratch. Every kernel we forge builds a modular library of optimizations. Solving a memory bottleneck on an <strong>NPU for Client A</strong> accelerates deployment for <strong>Client B</strong> using similar architectures.</p>
+    </div>
+    <div class="option-card" style="padding: 1.2em; border-color: rgba(46,199,187,0.2);">
+      <span class="label">The Engine</span>
+      <h4 style="font-size: 1.1em!important;">Agentic Code Synthesis</h4>
+      <p style="font-size: 0.7em!important;">Our engineers use proprietary <strong>agentic LLM pipelines</strong> designed specifically for low-level systems programming. We automate the boilerplate of Triton and CUDA, allowing us to write and verify high-performance code 10x faster than traditional manual efforts.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Prototype</span>
+  <h2>Forging in real-time.</h2>
+  
+  <div class="product-layout" style="grid-template-columns: 1fr 1fr; gap: 2em; margin-top: 1.5rem;">
+    <div class="video-container" style="text-align: center;">
+      <div class="phone-video-frame">
+        <video class="phone-video" data-autoplay src="./phone_demo.mp4"></video>
+      </div>
+      <div style="margin-top: 1em;">
+        <h4 style="font-size: 0.9em!important; color: var(--kf-white)!important; margin-bottom: 5px!important;">Running standard models on a phone</h4>
+        <p style="font-size: 0.7em!important; line-height: 1.4!important;">Can run upto 8B size models on your phone using available compute inlcuding NPU if available. <strong>Latency: 50ms/token.</strong><br>
+          <span class="cyan" style="font-weight: 600;">With little to no loss of accuracy.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Prototype</span>
+  <h2>Forging in real-time.</h2>
+  
+  <div class="product-layout" style="grid-template-columns: 1fr 1fr; gap: 2em; margin-top: 1.5rem;">
+    <div class="video-container" style="text-align: center;">
+      <div class="video-frame">
+        <video class="demo-video" data-autoplay src="./amd_npu.mp4"></video>
+      </div>
+      <div style="margin-top: 1em;">
+        <h4 style="font-size: 0.9em!important; color: var(--kf-white)!important; margin-bottom: 5px!important;">AMD NPU</h4>
+        <p style="font-size: 0.7em!important; line-height: 1.4!important;">Can run 7B models on AMD NPUs with our optimized kernels. This is a hardware target that would typically require weeks of hand-coding to achieve usable performance. <br>  
+          <span class="green" style="font-weight: 600;">Uses the in-built NPU that AMD provides - therefore leaves your GPU and CPU free. </span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="signal-box fragment" style="margin-top: 2rem; max-width: 100%; font-size: 0.75em!important;">
+    One engine, multiple targets. Our <strong>Agentic Synthesis</strong> writes the hardware-specific boilerplate while our <strong>Optimization Flywheel</strong> ensures we never solve the same memory bottleneck twice.
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Business Model</span>
+  <h2>Two paths to revenue.</h2>
+  <div class="revenue-grid">
+    <div class="rev-card rev-s1">
+      <span class="stream-tag">Stream 01</span>
+      <h4>Consulting &rarr; Licensing</h4>
+      <ul>
+        <li>$30K base project fee per hardware target</li>
+        <li>$5K&ndash;$10K annual licensing on repeat deployments</li>
+        <li>Per-app tiers: $2.5K&ndash;$10K+ / year</li>
+        <li>~80% gross margin post-R&amp;D</li>
+      </ul>
+    </div>
+    <div class="rev-card rev-s2">
+      <span class="stream-tag">Stream 02</span>
+      <h4>Pay-per-Use Cloud Inference</h4>
+      <ul>
+        <li>$0.15&ndash;$0.50 / M tokens &mdash; 50%+ under AWS / GCP</li>
+        <li>Software-level hyper-optimization advantage on cheaper AMD/Alt-clouds</li>
+        <li>~40% gross margin (after hardware costs)</li>
+        <li>Scales automatically with customer usage</li>
+      </ul>
+    </div>
+  </div>
+  <p class="fragment" style="margin-top:1.2rem;font-size:0.7em!important;font-style:italic;">Hybrid model: testing both streams to find fastest traction.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Figuring Out the Market</span>
+  <h2>We asked <span class="cyan">7 companies.</span></h2>
+  <div class="survey-grid">
+    <div class="survey-card edge fragment">
+      <span class="s-badge">Edge</span>
+      <span class="s-company">Aten Inc</span>
+      <span class="s-role">Thomas K Vaidhyan &middot; Founder / CEO</span>
+      <p class="s-usecase">Edge ML for AR/VR immersive simulations &mdash; autonomous AI on custom headsets</p>
+    </div>
+    <div class="survey-card cloud fragment">
+      <span class="s-badge">Cloud</span>
+      <span class="s-company">MapSolve AI</span>
+      <span class="s-role">Krishnachandran B. &middot; Founder</span>
+      <p class="s-usecase">High-volume map analysis requiring cheaper alt-cloud instances to be profitable</p>
+    </div>
+    <div class="survey-card edge fragment">
+      <span class="s-badge">Edge</span>
+      <span class="s-company">Open Healthcare Network</span>
+      <span class="s-role">Sanjay Vijayakumar &middot; Director</span>
+      <p class="s-usecase">Edge inference for healthcare &mdash; data privacy mandates local, diverse hardware</p>
+    </div>
+    <div class="survey-card cloud fragment">
+      <span class="s-badge">Cloud</span>
+      <span class="s-company">Hyreo Inc</span>
+      <span class="s-role">Arun Satyan &middot; CEO</span>
+      <p class="s-usecase">Candidate support bots for HR &mdash; standard scaling costs are eating their margins</p>
+    </div>
+    <div class="survey-card both fragment">
+      <span class="s-badge">Both</span>
+      <span class="s-company">Kennedys Kognitive</span>
+      <span class="s-role">Tony Joseph &middot; Director</span>
+      <p class="s-usecase">Need cost-effective AMD and Edge deployments for enterprise cognitive computing</p>
+    </div>
+    <div class="survey-card cloud fragment">
+      <span class="s-badge">Cloud</span>
+      <span class="s-company">Reflections Infosystems</span>
+      <span class="s-role">Sachith Sebastian &middot; Director</span>
+      <p class="s-usecase">Coding copilots &amp; log analyzers &mdash; seeking infrastructure independence</p>
+    </div>
+    <div class="survey-card both fragment">
+      <span class="s-badge">Both</span>
+      <span class="s-company">Xminds Infotech</span>
+      <span class="s-role">Anand V Krishna &middot; Sales Mgr</span>
+      <p class="s-usecase">Service co. &mdash; potential reseller for hardware-agnostic AI deployments</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Pricing</span>
+  <h2>Detailed pricing that<br><span class="cyan">the market validated.</span></h2>
+  <div class="pricing-layout">
+    <div class="pricing-block fragment">
+      <div class="pricing-block-hdr" style="background:rgba(46,199,187,0.08);">
+        <div class="stream-dot" style="background:var(--kf-cyan);"></div>
+        <div class="hdr-text">
+          <span style="color:var(--kf-cyan);">Stream 01 &mdash; Edge / On-Prem</span>
+          <h4>Per-App Licensing</h4>
+        </div>
+      </div>
+      <table class="ptable">
+        <thead><tr><th>Tier</th><th>Annual Fee</th><th>Users</th><th>Margin</th></tr></thead>
+        <tbody>
+          <tr><td>Basic (1 app)</td>       <td class="price">$2,500</td>    <td>&lt;10 devices</td> <td class="margin">~80%</td></tr>
+          <tr><td>Standard (1&ndash;3 apps)</td><td class="price">$5K&ndash;$7.5K</td><td>Up to 100</td>   <td class="margin">~80%</td></tr>
+          <tr><td>Enterprise (custom)</td> <td class="price">$10K+</td>      <td>Unlimited</td>      <td class="margin">~80%</td></tr>
+          <tr><td>Project fee (base)</td>  <td class="price">$30,000</td>    <td>Per engagement</td> <td class="margin">~80%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pricing-block fragment">
+      <div class="pricing-block-hdr" style="background:rgba(126,219,118,0.08);">
+        <div class="stream-dot" style="background:var(--kf-green);"></div>
+        <div class="hdr-text">
+          <span style="color:var(--kf-green);">Stream 02 &mdash; Cloud</span>
+          <h4>Token Pricing</h4>
+        </div>
+      </div>
+      <table class="ptable">
+        <thead><tr><th>Model Size</th><th>Input / M</th><th>Output / M</th><th>Margin</th></tr></thead>
+        <tbody>
+          <tr><td>Small (7B)</td>     <td class="price">$0.15</td> <td class="price">$0.45</td>  <td class="margin">~40%</td></tr>
+          <tr><td>Medium (70B)</td>   <td class="price">$0.30</td> <td class="price">$0.90</td>  <td class="margin">~40%</td></tr>
+          <tr><td>Large / Custom</td> <td class="price">$0.50+</td><td class="price">$1.50+</td> <td class="margin">~40%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="fragment" style="margin-top:0.9rem;font-size:0.66em!important;color:var(--kf-gray)!important;">Saves customers from spending extra money and employee hours for optimizations</p>
+</section>
+
+<section>
+  <span class="eyebrow">Pricing Validation</span>
+  <h2>They named our price<br><span class="cyan">before we did.</span></h2>
+  <div class="quote-grid">
+    <div class="quote-card fragment">
+      <p class="q-text">For custom kernels targeting our specific chips, I&rsquo;d anticipate a base project fee with extra per deployment charges to save our team from hand-coding.</p>
+      <p class="q-attr">Thomas K Vaidhyan &middot; Founder / CEO, Aten Inc</p>
+    </div>
+    <div class="quote-card fragment">
+      <p class="q-text">A standard annual per-app license, maybe $5,000 to $7,500 depending on deployed edge nodes.</p>
+      <p class="q-attr">Sanjay Vijayakumar &middot; Director, Open Healthcare Network</p>
+    </div>
+    <div class="quote-card fragment">
+      <p class="q-text">$50K+ total first year makes sense if it saves us months of trying to get off standard architectures.</p>
+      <p class="q-attr">Tony Joseph &middot; Director, Kennedys Kognitive Computing</p>
+    </div>
+    <div class="quote-card fragment">
+      <p class="q-text">$0.45 to $0.90 per million output tokens for medium models would be a great margin booster for us.</p>
+      <p class="q-attr">Arun Satyan &middot; CEO, Hyreo Inc</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Numbers</span>
+  <h2>Unit economics <span class="cyan">work.</span></h2>
+  <div class="metrics-grid fragment">
+    <div class="metric-card">
+      <span class="m-label">CAC</span>
+      <span class="m-value cyan">$10K</span>
+      <span class="m-sub">per enterprise client</span>
+    </div>
+    <div class="metric-card">
+      <span class="m-label">Target LTV : CAC</span>
+      <span class="m-value white">3 : 1</span>
+      <span class="m-sub">Client A at 4:1 &middot; Client B at 5.5:1</span>
+    </div>
+    <div class="metric-card">
+      <span class="m-label">Edge margin</span>
+      <span class="m-value green">80%</span>
+      <span class="m-sub">post-R&amp;D, pure software</span>
+    </div>
+  </div>
+  <div class="metrics-grid fragment" style="margin-top:12px;">
+    <div class="metric-card">
+      <span class="m-label">GPU savings enabled</span>
+      <span class="m-value orange">$18K</span>
+      <span class="m-sub">per month per client (Migrating off standard setups)</span>
+    </div>
+    <div class="metric-card">
+      <span class="m-label">Cloud vs AWS / GCP</span>
+      <span class="m-value white">50%+</span>
+      <span class="m-sub">cheaper &mdash; validated by 4 survey respondents</span>
+    </div>
+    <div class="metric-card">
+      <span class="m-label">Cloud margin</span>
+      <span class="m-value cyan">40%</span>
+      <span class="m-sub">after alternative hardware costs</span>
+    </div>
+  </div>
+  <div class="signal-box fragment" style="margin-top:1rem;color:var(--kf-cyan)!important;border-color:rgba(46,199,187,0.34)!important;background:rgba(46,199,187,0.08)!important;">
+    Break-even: 15 enterprise edge clients &nbsp;&middot;&nbsp; or 50M daily API calls
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Strategic Position</span>
+  <h2>The Hardware Agnostic Race is On.</h2>
+  <p style="margin-top: 0.5rem; color: var(--kf-gray)!important; font-size: 0.8em!important;">We are the only production runtime that is <strong>Local, Agnostic, and Powered by Agents.</strong></p>
+  
+  <div class="hvr-grid fragment" style="grid-template-columns: 1fr 60px 1fr; margin-top: 2rem;">
+    <div class="hvr-box" style="border-color: rgba(255,255,255,0.05); text-align: left;">
+      <span class="tag" style="color:var(--kf-gray);">THE GIANTS</span>
+      <h4 style="font-size: 1.1em!important; color:var(--kf-white)!important;">Rigid &amp; Vendor-Locked</h4>
+      <p style="font-size: 0.75em!important; color:var(--kf-gray)!important; margin-bottom: 1.2em!important;">They prioritize ecosystem dominance, not user flexibility. To get their speed, you must adopt their structure.</p>
+      
+      <div class="metrics-grid" style="grid-template-columns: 1fr 1fr; gap: 0.8em;">
+        <div class="metric-card" style="padding: 1em;">
+          <span class="m-label">NVIDIA TensorRT</span>
+          <span class="m-sub">Hyper-optimized, but strictly proprietary to NVIDIA GPUs. A absolute "black box."</span>
+        </div>
+        <div class="metric-card" style="padding: 1em;">
+          <span class="m-label">Modular MAX / Mojo</span>
+          <span class="m-sub">Impressive performance, but requires rewriting your model in their new language/structure.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hvr-sep" style="color:var(--kf-orange); font-size: 2.5em;">&ne;</div>
+
+    <div class="hvr-box" style="background: rgba(126,219,118,0.04); border-color: rgba(126,219,118,0.2); text-align: left;">
+      <span class="tag" style="color:var(--kf-green);">KERNELFORGE</span>
+      <h4 style="font-size: 1.1em!important; color:var(--kf-green)!important;">Local, Agentic, &amp; Enabler</h4>
+      <p style="font-size: 0.75em!important; color:var(--kf-white)!important; margin-bottom: 1.2em!important;">We are a software enabler. You give us the unmodified model and the messy hardware; we provide the fastest native kernel, air-gapped and local.</p>
+
+      <div class="metrics-grid" style="grid-template-columns: 1fr 1fr; gap: 0.8em;">
+        <div class="metric-card" style="padding: 1em; background: rgba(126,219,118,0.08);">
+          <span class="m-label" style="color:var(--kf-green);">India First-Mover</span>
+          <span class="m-sub" style="color:rgba(255,255,255,0.8);">First runtime for Sovereign AI (DPGs, Health). We are the only "Red Hat" for diverse hardware.</span>
+        </div>
+        <div class="metric-card" style="padding: 1em; background: rgba(46,199,187,0.08);">
+          <span class="m-label" style="color:var(--kf-cyan);">Agentic Velocity</span>
+          <span class="m-sub" style="color:rgba(255,255,255,0.8);">Our proprietary AI agents automate the low-level boilerplate, targeting new chips **10x faster.**</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Risk Assessment</span>
+  <h2>Stress-tested. <span class="cyan">Mitigated.</span></h2>
+  <div class="risk-grid">
+    <div class="risk-card fragment">
+      <h4>Capital intensity</h4>
+      <span class="risk-prob">VC drying up stalls cloud inference buildout</span>
+      <p class="mitigation">Prioritize consulting first &mdash; zero infra cost, immediate revenue</p>
+    </div>
+    <div class="risk-card fragment">
+      <h4>Talent bottleneck</h4>
+      <span class="risk-prob">One niche C++/hardware engineer departure halts delivery</span>
+      <p class="mitigation">Document all kernel templates; build bench via IIIT-H relationships. Further implementing agentic systems to automate most of the work.</p>
+    </div>
+    <div class="risk-card fragment">
+      <h4>Hardware commoditization</h4>
+      <span class="risk-prob">Chip vendors ship universal cross-compilers, reducing moat</span>
+      <p class="mitigation">Speed to market + extreme architecture-specific depth creates durable advantage</p>
+    </div>
+    <div class="risk-card fragment">
+      <h4>Telemetry pushback</h4>
+      <span class="risk-prob">Air-gapped enterprise clients reject cloud-based telemetry</span>
+      <p class="mitigation">Offer on-premise deployment; telemetry is optional, not required</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">The Ask</span>
+  <h2>As model sizes scale,<br>hardware fragmentation <span class="cyan">deepens.</span></h2>
+  <p style="margin-top:1rem;font-size:0.92em!important;color:#f5f5f7!important;max-width:40em;margin-left:auto;margin-right:auto;">
+    KernelForge is the only production-ready runtime purpose-built to break the hardware bottleneck.
+    7 companies surveyed. Pricing independently confirmed. Market waiting.
+  </p>
+  <div class="signal-box" style="margin-top:1.8rem;max-width:40em;">
+    Deploy to any chip this week &mdash; not in 2 months.
+  </div>
+  <p style="margin-top:2rem;font-size:0.62em!important;color:var(--kf-gray)!important;letter-spacing:0.04em;">
+    kernelforge.ai &nbsp;&middot;&nbsp; hello@kernelforge.ai
+  </p>
+</section>
+
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: 'c/t',
+  transition: 'fade',
+  transitionSpeed: 'slow',
+  backgroundTransition: 'fade',
+  controls: false,
+  progress: true,
+  center: false,
+  // 100% width/height fills the viewport without letterboxing
+  width: '100%',
+  height: '100%',
+  margin: 0,
+  minScale: 1,
+  maxScale: 1,
+});
+</script>
+</body>
+</html>
